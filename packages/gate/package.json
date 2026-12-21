@@ -1,6 +1,6 @@
 {
   "name": "@lumo-ui/gate",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Fails the build on the RTL/Persian defects that render correctly and read wrong. Parses prerendered HTML; no browser.",
   "license": "MIT",
   "type": "module",

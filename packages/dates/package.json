@@ -1,6 +1,6 @@
 {
   "name": "@lumo-ui/dates",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "The gap shadcn/ui does not fill: a Jalali (and any non-Gregorian) grid for react-day-picker, with every announced string a required prop. Extends shadcn's Calendar rather than competing with it. Decision \u00a750.",
   "license": "MIT",
   "type": "module",
