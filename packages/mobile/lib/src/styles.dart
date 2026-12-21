@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'styles.g.dart';
 

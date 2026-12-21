@@ -105,7 +105,7 @@ try {
       "version: 0.0.0",
       "",
       "environment:",
-      "  sdk: ^3.9.0",
+      "  sdk: ^3.13.0",
       "",
       "dependencies:",
       "  flutter:",

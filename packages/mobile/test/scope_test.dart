@@ -8,7 +8,7 @@
 // survivable when the widgets left and `scope.dart` became one eighth of the
 // product. The mutation campaign found it: flip `rtl` to `ltr` in `directionOf`
 // and every test in this package still passed.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumo_ui_mobile/lumo_ui_mobile.dart';
 

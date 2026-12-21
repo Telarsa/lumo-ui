@@ -14,7 +14,7 @@
 //
 // `test/semantics_test.dart` grades what this screen announces, in both
 // languages, with the same grader a consuming app runs.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lumo_ui_mobile/lumo_ui_mobile.dart';
 
 import 'strings.dart';

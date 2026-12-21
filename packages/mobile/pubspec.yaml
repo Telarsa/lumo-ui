@@ -6,10 +6,11 @@ publish_to: none
 repository: https://github.com/Telarsa/lumo-ui
 
 environment:
-  sdk: ^3.9.0
-  flutter: ">=3.35.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
+  material_ui: ^1.14.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -24,4 +25,5 @@ dependencies:
     sdk: flutter
 
 dev_dependencies:
+  cupertino_ui: ^1.1.8
   flutter_lints: ^6.0.0

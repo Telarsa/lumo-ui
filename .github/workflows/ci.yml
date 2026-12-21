@@ -59,7 +59,7 @@ jobs:
 
       # The Flutter SDK, pinned to the version DEVELOPERS run.
       #
-      # `packages/mobile/pubspec.yaml` states `flutter: ">=3.35.0"`, which is a
+      # `packages/mobile/pubspec.yaml` states `flutter: ">=3.47.0"`, which is a
       # floor and not a version — CI used to pin that floor and so graded on an
       # engine twelve releases behind the laptops. Rendering is a function of
       # the engine: one consumer app's 61-image golden corpus went entirely
