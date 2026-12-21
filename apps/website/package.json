@@ -1,6 +1,6 @@
 {
   "name": "@lumo-ui/website",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "license": "MIT",
   "description": "lumo-ui.com: the Lumo UI website and its on-site technical documentation, a static export that consumes the workspace package and is graded by its own gate.",
