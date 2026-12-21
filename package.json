@@ -71,8 +71,8 @@
     "build": "pnpm -r --if-present run build",
     "verify": "pnpm run gate:versions && pnpm run gate:types && pnpm run gate:consumer-profile && pnpm run gate:lint && pnpm run gate:no-css-modules && pnpm run gate:test && pnpm run gate:dist && pnpm run gate:pack && pnpm run gate:flutter-tokens && pnpm run gate:mobile-styles && pnpm run gate:flutter && pnpm run gate:mobile-smoke && pnpm run gate:html",
     "gate:types": "tsc --noEmit && pnpm -r --if-present run typecheck",
-    "lint": "eslint .",
-    "gate:lint": "eslint .",
+    "lint": "oxlint --report-unused-disable-directives-severity=error .",
+    "gate:lint": "oxlint --report-unused-disable-directives-severity=error .",
     "gate:no-css-modules": "node scripts/no-css-modules.mjs",
     "typecheck": "pnpm run gate:types",
     "test": "pnpm -r --if-present test",
@@ -109,12 +109,15 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "oxlint": "catalog:",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "@next/eslint-plugin-next": "16.5.3",
+
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@playwright/test": "1.66.1",
     "@types/node": "catalog:",
-    "eslint": "catalog:",
-    "eslint-plugin-react-hooks": "catalog:",
     "husky": "9.1.7",
     "typescript": "catalog:"
   },

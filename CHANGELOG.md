@@ -4,6 +4,17 @@ Lumo is distributed as a git dependency pinned to a tag, so a consumer reads one
 entry per upgrade. Versions are lockstep: every package in the repository, the
 Flutter package included, carries the version this file leads with.
 
+## Unreleased
+
+Oxlint 1.98 runs the workspace and website lint checks. The JavaScript plugin
+uses the shared Persian and layout selectors and four React and Next rules.
+ESLint remains a peer of the compatibility plugins. The exported ESLint
+configuration remains available to consumers.
+
+The source grader uses the TypeScript 7.1.2 AST and synchronous checker APIs.
+All packages resolve one compiler. LumoHtml accepts a React 19 ref and still
+derives direction from its language.
+
 ## 1.1.0
 
 Lumo 1.1 requires Flutter 3.47.0 or later and Dart 3.13 or later. Material

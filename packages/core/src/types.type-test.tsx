@@ -11,6 +11,12 @@
 import type { BuiltinLocale, LumoNode, Locale } from "./types.ts";
 import type { LinkDOMProps } from "./props.ts";
 
+import { LumoHtml } from "./html.tsx";
+
+<LumoHtml lang="en" ref={(element) => { element?.focus(); }}>Hello</LumoHtml>;
+// @ts-expect-error direction is always derived from lang
+<LumoHtml lang="en" dir="rtl">Hello</LumoHtml>;
+
 declare function Cell(props: { children: LumoNode }): null;
 
 const day = { day: 18, label: "۱۸" };

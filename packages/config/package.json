@@ -11,9 +11,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "eslint": "catalog:",
-    "typescript": "6.0.3",
-    "typescript-eslint": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "private": true

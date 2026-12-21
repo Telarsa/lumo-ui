@@ -40,11 +40,21 @@ test("server-rendered theme control stays hidden and unfocusable until its saved
   const { createRequire } = await import("node:module");
   const { pathToFileURL } = await import("node:url");
   const require = createRequire(import.meta.url);
-  const ts = require("typescript");
+  const { API, JsxEmit, ModuleKind } = await import("typescript/sync");
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const source = await readFile(new URL("../src/components/theme-toggle.tsx", import.meta.url), "utf8");
-  const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext } }).outputText
+  const compiler = new API();
+  let output;
+  try {
+    output = compiler.transpileModule(source, {
+      fileName: "theme-toggle.tsx",
+      compilerOptions: { jsx: JsxEmit.ReactJSX, module: ModuleKind.ESNext },
+    }).outputText;
+  } finally {
+    compiler.close();
+  }
+  const compiled = output
     .replace('"react/jsx-runtime"', JSON.stringify(pathToFileURL(require.resolve("react/jsx-runtime")).href))
     .replace('"react"', JSON.stringify(pathToFileURL(require.resolve("react")).href))
     .replace('"@/lib/site-theme.mjs"', JSON.stringify(new URL("../src/lib/site-theme.mjs", import.meta.url).href));

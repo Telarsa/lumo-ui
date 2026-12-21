@@ -2,7 +2,7 @@ import { secureResponse } from "./response-security.mjs";
 import { languageForRequest } from "./language-routing.mjs";
 
 /** Canonicalise production origins; leave static routing to the ASSETS binding. */
-export default {
+const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const requestProtocol = url.protocol;
@@ -21,3 +21,5 @@ export default {
     return secureResponse(await env.ASSETS.fetch(request), requestProtocol);
   },
 };
+
+export default worker;

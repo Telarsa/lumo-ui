@@ -17,47 +17,39 @@
  *           held in place by a string assertion on the root manifest in
  *           `packages/gate/src/gate.test.ts`. This is that assertion for lint.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, copyFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { ESLint } from "eslint";
-import tseslint from "typescript-eslint";
+import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { lumoRules } from "./lumo.mjs";
 import lumoFlatConfig from "./lumo.mjs";
 
 const HERE = import.meta.dirname;
 const REPO = join(HERE, "..", "..", "..");
 const FIXTURES = join(HERE, "..", "fixtures");
 
-/**
- * The fixtures live under `fixtures/`, which `lumo.mjs`'s own second block
- * switches the rules OFF for — deliberately, and asserted below. So they are
- * linted with the rules applied directly rather than through the flat-config
- * fragment; anything else would grade nothing, which is the failure this whole
- * file exists to prevent.
- */
-const eslint = new ESLint({
-  overrideConfigFile: true,
-  overrideConfig: [
-    {
-      files: ["**/*.tsx"],
-      languageOptions: {
-        parser: tseslint.parser,
-        parserOptions: { ecmaFeatures: { jsx: true } },
-      },
-      rules: lumoRules,
-    },
-  ],
-});
+const binary = join(REPO, "node_modules", ".bin", process.platform === "win32" ? "oxlint.cmd" : "oxlint");
+function lint(...args) {
+  return spawnSync(binary, args, { cwd: REPO, encoding: "utf8" });
+}
 
-/** @param {string} name @returns {Promise<Map<number, string[]>>} lines → messages */
-async function lintFixture(name) {
-  const [result] = await eslint.lintFiles([join(FIXTURES, name)]);
-  const byLine = new Map();
-  for (const m of result?.messages ?? []) {
-    byLine.set(m.line, [...(byLine.get(m.line) ?? []), m.message]);
+// Run the real configuration outside the deliberate fixture exclusion.
+function lintFixture(name) {
+  const dir = mkdtempSync(join(REPO, "lint-probe-"));
+  try {
+    const file = join(dir, name);
+    copyFileSync(join(FIXTURES, name), file);
+    const result = lint("-f", "json", file);
+    expect(result.status, result.stderr).toBe(1);
+    const byLine = new Map();
+    for (const diagnostic of JSON.parse(result.stdout).diagnostics) {
+      expect(diagnostic.code).toBe("lumo(policy)");
+      const line = diagnostic.labels[0].span.line;
+      byLine.set(line, [...(byLine.get(line) ?? []), diagnostic.message]);
+    }
+    return byLine;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
-  return byLine;
 }
 
 /**
@@ -158,14 +150,16 @@ describe("the policy is wired to something that actually runs", () => {
     // There is no exception." Everything else in this file grades rules; this
     // grades whether anything grades.
     expect(root.scripts.verify, "verify does not run lint").toMatch(/\bgate:lint\b/);
-    expect(root.scripts["gate:lint"], "gate:lint is not defined").toMatch(/\beslint\b/);
+    expect(root.scripts["gate:lint"], "gate:lint is not defined").toMatch(/\boxlint\b/);
   });
 
   it("the root config composes THIS policy rather than restating it", () => {
     // A copy would drift, and the copy is what a consumer would not get.
-    const config = readFileSync(join(REPO, "eslint.config.js"), "utf8");
-    expect(config).toMatch(/packages\/config\/eslint\/lumo\.mjs/);
-    expect(config).toMatch(/react-hooks\/rules-of-hooks/);
+    const config = readFileSync(join(REPO, ".oxlintrc.json"), "utf8");
+    expect(config).toContain("./scripts/oxlint.mjs");
+    const plugin = readFileSync(join(REPO, "scripts/oxlint.mjs"), "utf8");
+    expect(plugin).toMatch(/packages\/config\/eslint\/lumo\.mjs/);
+    expect(config).toMatch(/react\/rules-of-hooks/);
   });
 
   it("lints every tree the contract is about", async () => {
@@ -178,14 +172,15 @@ describe("the policy is wired to something that actually runs", () => {
     // The list is now the trees that DO exist, `apps/website/src` included:
     // the docs site is a consumer and its own pages are linted, while its
     // shadcn copies sit in the ignore list by design (§51).
-    const repoEslint = new ESLint({ cwd: REPO });
     for (const dir of [
       "packages/core/src",
       "packages/dates/src",
       "packages/gate/src",
       "apps/website/src",
     ]) {
-      const results = await repoEslint.lintFiles([join(REPO, dir)]);
+      const run = lint("--debug=files", dir);
+      expect(run.status, run.stderr).toBe(0);
+      const results = run.stdout.split("\n").filter((line) => line.startsWith(dir));
       expect(results.length, `${dir} contributed no linted files`).toBeGreaterThan(3);
     }
   });
