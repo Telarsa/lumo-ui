@@ -1,6 +1,6 @@
 {
   "name": "lumo-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "The correctness layer for Persian and other right-to-left products: a typed locale contract, a lint policy, and a gate that grades the bytes a reader actually receives.",
   "license": "MIT",
   "author": "Telarsa (https://telarsa.com)",

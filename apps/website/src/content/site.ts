@@ -8,9 +8,9 @@ export const marketingOrigin = (process.env.NEXT_PUBLIC_SITE_URL || "https://lum
 export const siteUrl = marketingOrigin;
 export const github = "https://github.com/Telarsa/lumo-ui";
 export const company = "https://telarsa.com";
-export const version = "1.1.0";
+export const version = "1.1.1";
 export const installSpec = `github:Telarsa/lumo-ui#v${version}`;
-/** Pinned v1.1.0: 14 registry rules plus its separately graded native-digit floor.
+/** Pinned v1.1.1: 14 registry rules plus its separately graded native-digit floor.
  * Verified against the installed registry before every build. */
 export const ruleCount = 15;
 export const page = (locale: Locale, path = "") => `/${locale}/${path ? `${path.replace(/^\//, "").replace(/\/$/, "")}/` : ""}`;
