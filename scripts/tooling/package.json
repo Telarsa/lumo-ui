@@ -1,0 +1,11 @@
+{
+  "name": "@lumo-ui/legacy-tool-apis",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-config-next": "catalog:",
+    "typescript": "6.0.3",
+    "typescript-eslint": "catalog:"
+  }
+}

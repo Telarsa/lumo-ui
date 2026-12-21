@@ -23,6 +23,7 @@ allowBuilds:
   unrs-resolver: false
 
 packages:
+  - scripts/tooling
   - 'packages/*'
   - 'apps/*'
 
@@ -133,7 +134,7 @@ catalog:
 
   # --- test / types ----------------------------------------------------------
   # TypeScript 7 checks the workspace. The gate AST reader and lint plugins
-  # still consume the TypeScript 6 JavaScript API in their own packages.
+  # use the classic TypeScript 6 API only through scripts/tooling.
   typescript: 7.1.2
   vitest: 5.1.2
   '@vitejs/plugin-react': 6.3.1

@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ESLint } from "eslint";
-import tseslint from "typescript-eslint";
+import tseslint from "../../../scripts/tooling/parser.mjs";
 import { describe, expect, it } from "vitest";
 import { lumoRules } from "./lumo.mjs";
 import lumoFlatConfig from "./lumo.mjs";

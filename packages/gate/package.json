@@ -11,7 +11,7 @@
     "lumo-gate": "./src/cli.ts"
   },
   "scripts": {
-    "typecheck": "node ../../node_modules/typescript/bin/tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "typescript": "6.0.3",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "private": true

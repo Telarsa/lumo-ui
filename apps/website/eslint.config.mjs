@@ -1,6 +1,5 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTypescript from "eslint-config-next/typescript";
+import { nextVitals, nextTypescript } from "../../scripts/tooling/next.mjs";
 import lumo from "lumo-ui/config/eslint";
 
 export default defineConfig([

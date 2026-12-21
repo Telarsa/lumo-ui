@@ -7,7 +7,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
-import ts from "typescript";
+import ts from "../../../scripts/tooling/compiler.ts";
 import {
   formatPropViolations,
   formatRootViolations,

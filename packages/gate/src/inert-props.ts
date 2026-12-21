@@ -22,7 +22,7 @@
  * `dom-leak`; `DOM_PROPS` fails CLOSED. Decision record: `docs/decisions/log.md`.
  */
 
-import ts from "typescript";
+import ts from "../../../scripts/tooling/compiler.ts";
 
 /** Where a violation was found and what it is. Mirrors `rules.ts`'s `Violation`
  *  in shape so the CLI can print both with one formatter. */

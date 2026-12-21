@@ -4,6 +4,12 @@ Lumo is distributed as a git dependency pinned to a tag, so a consumer reads one
 entry per upgrade. Versions are lockstep: every package in the repository, the
 Flutter package included, carries the version this file leads with.
 
+## Unreleased
+
+All applications and libraries compile with TypeScript 7.1.2. The private
+development workspace keeps TypeScript 6.0.3 for ESLint and the inert property
+grader. The website theme tests now use the TypeScript 7 synchronous API.
+
 ## 1.1.0
 
 Lumo 1.1 requires Flutter 3.47.0 or later and Dart 3.13 or later. Material
