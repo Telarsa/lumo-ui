@@ -37,16 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # documentation-truth.test.ts asserts the version in package.json is
+          # documentation-truth.test.ts asserts the CLI recommends
           # an EXISTING tag. A shallow checkout carries no tags, so on a runner
           # that assertion failed on every push while passing on every laptop.
           fetch-depth: 0
           fetch-tags: true
-      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       # node-version-file reads .nvmrc, so CI and developers share one runtime
       # and there is no second place to update.
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -59,7 +59,7 @@ jobs:
 
       # The Flutter SDK, pinned to the version DEVELOPERS run.
       #
-      # `packages/mobile/pubspec.yaml` states `flutter: ">=3.35.0"`, which is a
+      # `packages/mobile/pubspec.yaml` states `flutter: ">=3.47.0"`, which is a
       # floor and not a version — CI used to pin that floor and so graded on an
       # engine twelve releases behind the laptops. Rendering is a function of
       # the engine: one consumer app's 61-image golden corpus went entirely
@@ -73,9 +73,9 @@ jobs:
       # here, which is precisely the arrangement the rest of this file exists to
       # refuse. `gate:flutter` grades both the package and `apps/mobile-example`,
       # the Material consumer that is the semantics grader's corpus.
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
-          flutter-version: 3.47.2
+          flutter-version: 3.50.3
           channel: stable
           cache: true
 
@@ -113,7 +113,7 @@ jobs:
 
       # Keeps the built site available for inspection when the gate fails, which
       # is exactly when you want to look at the HTML.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: site-output
@@ -133,19 +133,19 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           # Pinned, like every other Flutter step here. Rendering is a function
           # of the engine; a floating channel silently re-shapes text and turns
           # a stable corpus red for no reason anyone can act on.
-          flutter-version: 3.47.2
+          flutter-version: 3.50.3
           channel: stable
           cache: true
       # `packages/mobile` had 669 tests and no anti-vacuity guard, so nothing
@@ -162,7 +162,7 @@ jobs:
           pnpm run mutation:mobile
       - name: Publish the report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-report
           path: mutation-report.json

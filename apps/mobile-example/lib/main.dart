@@ -7,8 +7,9 @@ import 'telarsa_fonts.dart';
 // so the library has a consumer inside its own repository — the thing that
 // makes a gate mean something, because a grader whose only corpus is the
 // library's own demos can only ever agree with itself.
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:lumo_ui_mobile/lumo_ui_mobile.dart';
 
 import 'src/booking_screen.dart';

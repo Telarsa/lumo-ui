@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * `lumo-inert-props <dir> [dir…]` — the source half of the gate. A separate
- * binary from `cli.ts` because it grades sources, not built HTML. Runs in
- * `verify` after `gate:types` and before `gate:test` (an inert prop makes tests
- * pass, not fail).
+ * binary from `cli.ts` because it grades sources, not built HTML. The test suite exercises it against inherited props.
+ * Run explicitly to check component source directories.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { API, TypeFormatFlags } from "typescript/sync";
 import {
   formatPropViolations,
   formatRootViolations,
@@ -50,18 +50,11 @@ const violations: PropViolation[] = [];
 const roots_: RootViolation[] = [];
 
 const configPath = join(process.cwd(), "tsconfig.base.json");
-const config = ts.readConfigFile(configPath, ts.sys.readFile);
-if (config.error !== undefined) {
-  console.error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
-  process.exit(2);
-}
-const parsedConfig = ts.parseJsonConfigFileContent(config.config, ts.sys, process.cwd());
-const program = ts.createProgram({
-  rootNames: files.map((file) => resolve(file)),
-  options: parsedConfig.options,
-});
-const checker = program.getTypeChecker();
-
+using api = new API();
+const config = api.parseConfigFile(configPath);
+if (config.errors.length) throw new Error(JSON.stringify(config.errors));
+using program = api.createProgram(files.map((file) => resolve(file)), config.options);
+const checker = program.getProject().checker;
 const GRADED_CORE_OWNERS = new Set([
   "Validation",
   "InputBase",
@@ -105,9 +98,9 @@ const resolvedInheritedProps = (source: ts.SourceFile) => {
     const publicType = checker.getTypeAtLocation(statement.name);
     const line = source.getLineAndCharacterOfPosition(statement.getStart(source)).line + 1;
     for (const property of checker.getPropertiesOfType(publicType)) {
-      const declarations = property.getDeclarations() ?? [];
+      const declarations = property.declarations.map((handle) => handle.resolve());
       const comesFromCoreContract = declarations.some((declaration) =>
-        declaration.getSourceFile().fileName.replaceAll("\\", "/").endsWith("/packages/core/src/props.ts") &&
+        declaration !== undefined && declaration.getSourceFile().fileName.replaceAll("\\", "/").endsWith("/packages/core/src/props.ts") &&
         declaration.parent !== undefined &&
         (ts.isInterfaceDeclaration(declaration.parent) || ts.isTypeAliasDeclaration(declaration.parent)) &&
         GRADED_CORE_OWNERS.has(declaration.parent.name.text),
@@ -115,11 +108,11 @@ const resolvedInheritedProps = (source: ts.SourceFile) => {
       if (!comesFromCoreContract) continue;
       inherited.push({
         iface: statement.name.text,
-        name: property.getName(),
+        name: property.name,
         typeText: checker.typeToString(
           checker.getTypeOfSymbolAtLocation(property, statement),
           statement,
-          ts.TypeFormatFlags.NoTruncation,
+          TypeFormatFlags.NoTruncation,
         ),
         line,
       });
@@ -132,7 +125,8 @@ for (const file of files) {
   const path = relative(process.cwd(), file);
   const text = await readFile(file, "utf8");
   const source = program.getSourceFile(resolve(file));
-  violations.push(...gradeSource(path, text, source ? resolvedInheritedProps(source) : []));
+  if (!source) throw new Error(`Missing component source in TypeScript program: ${path}`);
+  violations.push(...gradeSource(path, text, resolvedInheritedProps(source)));
   roots_.push(...gradeRootContract(path, text));
 }
 
@@ -143,4 +137,4 @@ console.log(
   `  ${String(files.length)} component file(s) graded, ${String(violations.length)} inert-prop ` +
     `violation(s), ${String(roots_.length)} root-contract violation(s)`,
 );
-process.exit(total ? 1 : 0);
+process.exitCode = total ? 1 : 0;

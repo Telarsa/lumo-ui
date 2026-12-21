@@ -9,8 +9,9 @@
 //
 // So the corpus is now a CONSUMER, built out of Material widgets Lumo does not
 // own, exactly as `apps/website` is a shadcn app rather than a Lumo showcase.
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumo_mobile_example/main.dart';
 import 'package:lumo_mobile_example/src/booking_screen.dart';

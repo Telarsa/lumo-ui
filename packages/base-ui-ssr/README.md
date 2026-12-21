@@ -5,7 +5,7 @@ layout effect does not run on the server. This package resolves them during
 render instead, using public props only — no patch, no fork, no import from an
 internal module path.**
 
-Verified against **`@base-ui/react` 1.7.0** and **React 19.2.8**.
+Verified against **`@base-ui/react` 1.10.0** and **React 19.3.1**.
 
 If you server-render Base UI — Next.js RSC, a static export, anything that ships
 HTML before JavaScript — some of your controls are being served with no

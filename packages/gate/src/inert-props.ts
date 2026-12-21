@@ -22,7 +22,11 @@
  * `dom-leak`; `DOM_PROPS` fails CLOSED. Decision record: `docs/decisions/log.md`.
  */
 
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { API } from "typescript/sync";
+
+const parser = new API();
+process.once("exit", () => parser.close());
 
 /** Where a violation was found and what it is. Mirrors `rules.ts`'s `Violation`
  *  in shape so the CLI can print both with one formatter. */
@@ -106,7 +110,7 @@ interface DeclaredProp {
   line: number;
   forwardedClaim: string | undefined;
   resolvedInherited?: boolean;
-  node?: ts.PropertySignature;
+  node?: ts.PropertySignatureDeclaration;
 }
 
 export interface ResolvedInheritedProp {
@@ -124,7 +128,8 @@ export function gradeSource(
   text: string,
   inherited: readonly ResolvedInheritedProp[] = [],
 ): PropViolation[] {
-  const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  using retained = parser.createSourceFile(path, text, { scriptKind: ts.ScriptKind.TSX });
+  const sf = retained.sourceFile;
 
   /* Every top-level interface / type alias in the file, by name. Only local
    * names are followed: `extends DOMProps` leaves this file's jurisdiction. */
@@ -170,7 +175,7 @@ export function gradeSource(
     const decl = local.get(name);
     if (!decl) continue;
     for (const m of membersOf(decl)) {
-      if (!ts.isPropertySignature(m) || !m.name) continue;
+      if (!ts.isPropertySignatureDeclaration(m) || !m.name) continue;
       propNodes.add(m);
       props.push({
         name: m.name.getText(sf).replace(/^["']|["']$/g, ""),
@@ -232,7 +237,7 @@ export function gradeSource(
       ts.isParenthesizedExpression(current) ||
       ts.isSatisfiesExpression(current) ||
       ts.isNonNullExpression(current) ||
-      ts.isTypeAssertionExpression(current)
+      ts.isTypeAssertion(current)
     ) current = current.expression;
     return ts.isIdentifier(current) && propsBindings.has(current.text);
   };
@@ -274,7 +279,7 @@ export function gradeSource(
       !isForeignPropertyAccessName &&
       !isForeignElementAccessKey &&
       // PARAMETER names only, not binding elements: a helper's destructure-to-discard is consumption.
-      !(ts.isIdentifier(n) && n.parent !== undefined && ts.isParameter(n.parent) && n.parent.name === n) &&
+      !(ts.isIdentifier(n) && n.parent !== undefined && ts.isParameterDeclaration(n.parent) && n.parent.name === n) &&
       // A binding name declares where a value goes; `consumer.bound` accounts for it.
       !(
         n.parent !== undefined &&
@@ -312,7 +317,7 @@ function heritageNames(
   const out: string[] = [];
   if (ts.isInterfaceDeclaration(decl)) {
     for (const h of decl.heritageClauses ?? []) {
-      for (const t of h.types) out.push(t.expression.getText(sf));
+      for (const t of h.types) out.push((ts.isTypeReferenceNode(t) ? t.typeName : t.expression).getText(sf));
     }
     return out;
   }
@@ -341,7 +346,7 @@ function membersOf(
  * The `@forwarded <destination>` claim on a prop, if it has one. Read from the
  * raw leading comment, not `ts.getJSDocTags`, because the tag is not one TypeScript knows.
  */
-function forwardedClaim(node: ts.PropertySignature, text: string): string | undefined {
+function forwardedClaim(node: ts.PropertySignatureDeclaration, text: string): string | undefined {
   const ranges = ts.getLeadingCommentRanges(text, node.getFullStart()) ?? [];
   for (const r of ranges) {
     const comment = text.slice(r.pos, r.end);
@@ -416,6 +421,7 @@ function consumerFor(
   let restName: string | undefined;
   if (ts.isObjectBindingPattern(param.name)) {
     for (const el of param.name.elements) {
+      if (!el.name) continue;
       const key = (el.propertyName ?? el.name).getText(sf).replace(/^["']|["']$/g, "");
       if (el.dotDotDotToken) restName = el.name.getText(sf);
       else {
@@ -472,7 +478,7 @@ function spreadParent(n: ts.Node): ts.Node | undefined {
       ts.isParenthesizedExpression(cur) ||
       ts.isSatisfiesExpression(cur) ||
       ts.isNonNullExpression(cur) ||
-      ts.isTypeAssertionExpression(cur))
+      ts.isTypeAssertion(cur))
   ) {
     cur = cur.parent;
   }
@@ -481,7 +487,7 @@ function spreadParent(n: ts.Node): ts.Node | undefined {
 
 function isDeclarationName(n: ts.Identifier): boolean {
   const p = n.parent;
-  return !!p && (ts.isBindingElement(p) || ts.isParameter(p)) && (p as { name?: ts.Node }).name === n;
+  return !!p && (ts.isBindingElement(p) || ts.isParameterDeclaration(p)) && (p as { name?: ts.Node }).name === n;
 }
 
 function jsxTagName(spread: ts.JsxSpreadAttribute, sf: ts.SourceFile): string | undefined {
@@ -659,13 +665,8 @@ export function formatPropViolations(violations: PropViolation[]): string {
  * single optional literal is graded, since it can still request behaviour.
  */
 function isCarrier(typeText: string): boolean {
-  const parsed = ts.createSourceFile(
-    "carrier.ts",
-    `type __Carrier = ${typeText};`,
-    ts.ScriptTarget.Latest,
-    false,
-    ts.ScriptKind.TS,
-  );
+  using retained = parser.createSourceFile("carrier.ts", `type __Carrier = ${typeText};`);
+  const parsed = retained.sourceFile;
   const alias = parsed.statements.find(ts.isTypeAliasDeclaration);
   if (alias === undefined) return false;
 
@@ -731,7 +732,8 @@ interface DomBase {
 
 /** Grades one component file against the root contract. Same purity as `gradeSource`. */
 export function gradeRootContract(path: string, text: string): RootViolation[] {
-  const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  using retained = parser.createSourceFile(path, text, { scriptKind: ts.ScriptKind.TSX });
+  const sf = retained.sourceFile;
 
   const local = new Map<string, ts.InterfaceDeclaration | ts.TypeAliasDeclaration>();
   sf.forEachChild((n) => {
@@ -879,7 +881,7 @@ function semanticAttributesBeforeRest(consumer: Consumer, sf: ts.SourceFile): st
       ts.isParenthesizedExpression(current) ||
       ts.isSatisfiesExpression(current) ||
       ts.isNonNullExpression(current) ||
-      ts.isTypeAssertionExpression(current)
+      ts.isTypeAssertion(current)
     ) current = current.expression;
     return ts.isIdentifier(current) ? current.text : undefined;
   };
@@ -890,7 +892,7 @@ function semanticAttributesBeforeRest(consumer: Consumer, sf: ts.SourceFile): st
       ts.isParenthesizedExpression(expression) ||
       ts.isSatisfiesExpression(expression) ||
       ts.isNonNullExpression(expression) ||
-      ts.isTypeAssertionExpression(expression)
+      ts.isTypeAssertion(expression)
     ) return objectKeys(expression.expression);
     if (ts.isConditionalExpression(expression)) {
       return [...objectKeys(expression.whenTrue), ...objectKeys(expression.whenFalse)];
@@ -985,7 +987,7 @@ function isExplained(decl: ts.InterfaceDeclaration, sf: ts.SourceFile, key: stri
     if (span.includes("/*") || span.includes("//")) return true;
   }
   for (const m of decl.members) {
-    if (!ts.isPropertySignature(m) || !m.name) continue;
+    if (!ts.isPropertySignatureDeclaration(m) || !m.name) continue;
     if (m.name.getText(sf).replace(/^["']|["']$/g, "") !== key) continue;
     if ((ts.getLeadingCommentRanges(sf.text, m.getFullStart()) ?? []).length > 0) return true;
   }
