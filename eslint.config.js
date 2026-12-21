@@ -29,7 +29,7 @@
  *   whole value is that its output is read.
  */
 import reactHooks from "eslint-plugin-react-hooks";
-import tseslint from "typescript-eslint";
+import tseslint from "./packages/config/eslint/parser.mjs";
 import lumo from "./packages/config/eslint/lumo.mjs";
 
 /**

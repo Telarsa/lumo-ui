@@ -1,6 +1,6 @@
 {
   "name": "@lumo-ui/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lumo's invariants: the types, locale context and helpers that every consumer must share byte-for-byte. Components are copied; this is not.",
   "license": "MIT",
   "type": "module",
@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "clsx": "2.1.1",
-    "tailwind-merge": "3.6.0"
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
     "@types/react": "catalog:",

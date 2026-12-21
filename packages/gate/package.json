@@ -1,6 +1,6 @@
 {
   "name": "@lumo-ui/gate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fails the build on the RTL/Persian defects that render correctly and read wrong. Parses prerendered HTML; no browser.",
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,7 @@
     "lumo-gate": "./src/cli.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "typescript": "catalog:",
+    "typescript": "6.0.3",
     "vitest": "catalog:"
   },
   "private": true

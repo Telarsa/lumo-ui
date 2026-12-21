@@ -1,5 +1,5 @@
 /**
- * `@lumo-ui/base-ui-ssr` — what Base UI 1.7.0 leaves undone until hydration,
+ * `@lumo-ui/base-ui-ssr` — what Base UI 1.10.0 leaves undone until hydration,
  * done during render instead. Evidence for every export: README.md.
  *
  * Three rules hold: PUBLIC API ONLY (no Base UI internals, no `node_modules`

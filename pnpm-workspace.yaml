@@ -38,10 +38,10 @@ packages:
 catalog:
   # Must stay on the version RAC itself resolves, or `Calendar` types come from
   # two copies of the package and will not assign.
-  '@internationalized/date': 3.12.3
+  '@internationalized/date': 3.12.4
   # EXPERIMENT ONLY (branch experiment/base-ui). NOTE the package RENAME:
   # `@base-ui-components/react` is dead at 1.0.0-rc.0 and must not be measured.
-  # 1.7.0 published 2026-08-04, six days before adoption — clears the cooldown.
+  # 1.10.0 published 2026-12-18, three days before adoption — clears the cooldown.
   #
   # THE PIN IS LOAD-BEARING HERE IN A WAY IT IS NOT FOR THE OTHERS. Every fix in
   # `packages/base-ui-ssr` compensates for an implementation choice — an
@@ -52,7 +52,7 @@ catalog:
   # "verified against" line, and moving it is a deliberate bump that re-runs
   # `gate:html` and `packages/base-ui-ssr`'s own suite, never a resolution
   # difference between two machines.
-  '@base-ui/react': 1.7.0
+  '@base-ui/react': 1.10.0
 
   # NOT IN THIS CATALOG, deliberately: `@lumo-ui/base-ui-ssr`. The catalog names
   # versions of packages Lumo does not control. A workspace package enters
@@ -61,17 +61,17 @@ catalog:
   # its version belongs here and not before.
 
   # --- runtime ---------------------------------------------------------------
-  react: 19.2.8
-  react-dom: 19.2.8
-  '@types/react': 19.2.18
-  '@types/react-dom': 19.2.4
+  react: 19.3.1
+  react-dom: 19.3.1
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
 
   # --- class composition -----------------------------------------------------
   # tailwind-merge is pinned exactly: it encodes Tailwind's own conflict groups,
   # so a minor that mis-merges `ms-2 ms-4` silently produces wrong spacing in RTL.
   # packages/core/src/cn.test.ts asserts that exact case.
   clsx: 2.1.1
-  tailwind-merge: 3.6.0
+  tailwind-merge: 3.7.3
 
   # --- the calendar GRID (not the calendar SYSTEM) ---------------------------
   # Adopted 11 Aug 2026 for the date family, and the split is the whole point:
@@ -103,7 +103,7 @@ catalog:
   # member silently drops an override back to Gregorian. `native-calendar` is
   # the backstop that turns that into a red build rather than a wrong year.
   # 10.0.1 published 2026-05-15, three months old — well clear of the cooldown.
-  react-day-picker: 10.0.1
+  react-day-picker: 10.0.3
   # --- the website (apps/website): lumo-ui.com, a consumer in-repo ----------
   # Replaced 9 Oct 2026 by the site built as a standalone consumer of v1.0.0 and
   # moved back into this repository. It owns semantic CSS rather than shadcn
@@ -111,52 +111,39 @@ catalog:
   # class-variance-authority and tw-animate-css left the catalog with the old
   # app. These are the exact versions the standalone site resolved.
   # eslint-config-next moves with next: it is the same release train.
-  next: 16.3.0
-  eslint-config-next: 16.3.0
+  next: 16.5.3
+  eslint-config-next: 16.5.3
   # --- interactive tests for @lumo-ui/dates -----------------------------------
   # A jsdom tier, added 31 Aug 2026 because the static export could not show the
   # bug that mattered: the selection HIGHLIGHT not following a click. Same
   # versions the retired component library used.
-  jsdom: 30.0.1
+  jsdom: 31.3.0
   '@testing-library/react': 16.3.3
-  '@testing-library/user-event': 14.6.6
+  '@testing-library/user-event': 14.6.15
 
   # --- the gate --------------------------------------------------------------
   # No browser in CI. linkedom parses the built HTML; dom-accessibility-api
   # computes accessible names over it.
-  linkedom: 0.18.13
+  linkedom: 0.18.15
   dom-accessibility-api: 0.7.1
 
-  # Must track .nvmrc (24), NOT npm latest. Types ahead of the runtime describe
+  # Must track .nvmrc (26), NOT npm latest. Types ahead of the runtime describe
   # APIs that do not exist at run time, and tsc will happily accept them.
-  '@types/node': 24.13.3
+  '@types/node': 26.6.12
 
   # --- test / types ----------------------------------------------------------
-  # TypeScript is pinned exactly and must NOT be auto-bumped to 7.x: no released
-  # typescript-eslint accepts it yet.
-  typescript: 6.0.3
-  vitest: ^4.1.10
-  '@vitejs/plugin-react': ^6.0.5
+  # TypeScript 7 checks the workspace. The gate AST reader and lint plugins
+  # still consume the TypeScript 6 JavaScript API in their own packages.
+  typescript: 7.1.2
+  vitest: 5.1.2
+  '@vitejs/plugin-react': 6.3.1
 
   # --- lint ------------------------------------------------------------------
-  # These two entries were unsatisfiable until 12 Aug 2026, which is itself
-  # evidence that nothing ever installed them: the newest published eslint 9 is
-  # 9.39.5 (^9.40.0 matches nothing) and the newest typescript-eslint is 8.67.0
-  # (^9.0.0 matches nothing). A catalog pin that cannot resolve is a pin nobody
-  # has run.
-  #
-  # eslint             — the runner. Held at 9.x: typescript-eslint 8 and the
-  #                      flat-config shape below are what this repo is written
-  #                      against, and 10 is a config-schema change, not a bump.
-  # typescript-eslint  — PARSER ONLY. `packages/config/eslint/lumo.mjs` is
-  #                      deliberately plugin-free, but its selectors have to see
-  #                      .tsx; espree cannot parse it. No typed-lint program is
-  #                      configured, so this costs no type-check pass.
-  #                      Peer range is >=4.8.4 <6.1.0, which the pinned
-  #                      typescript 6.0.3 satisfies.
-  eslint: ^9.39.5
-  typescript-eslint: ^8.67.0
+  # ESLint 10 runs the workspace. Next's React and import plugins require
+  # ESLint 9 within apps/website. The shared policy stays plugin-free.
+  eslint: 10.17.0
+  typescript-eslint: 8.76.0
   # The one real plugin. `rules-of-hooks` is not expressible as a syntax
   # selector — it needs the plugin's control-flow analysis — and its absence is
   # exactly what let a conditional `useContext` ship in toggle-group.tsx.
-  eslint-plugin-react-hooks: ^7.1.1
+  eslint-plugin-react-hooks: 7.1.1

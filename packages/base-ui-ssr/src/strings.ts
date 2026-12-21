@@ -1,7 +1,7 @@
 import { formatNumber, isBuiltinLocale, fa as lumoFa, en as lumoEn, type BuiltinLocale, type Locale } from "../../core/src/index.ts";
 
 /**
- * The i18n layer Base UI does not have. `@base-ui/react@1.7.0` ships no i18n
+ * The i18n layer Base UI does not have. `@base-ui/react@1.10.0` ships no i18n
  * yet speaks English in eight ARIA places; seven are reachable by prop and this
  * is their catalogue. Versioned against Base UI, so it lives here and not in
  * core. Pure functions of a `Locale` — no provider, no effect, no `"use client"`
