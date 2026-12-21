@@ -92,7 +92,18 @@ async function doctor() {
   // pins was telling a consumer to add two packages that no longer exist.
   const spec = deps["lumo-ui"];
   if (spec === undefined) {
-    console.log('  lumo-ui   MISSING — add "lumo-ui": "github:Telarsa/lumo-ui#v' + version + '"');
+    // A source checkout may be preparing a release that has no tag yet.
+    // Installed packages use their own version, never the consumer's Git tags.
+    let pin = version;
+    if (existsSync(join(ROOT, ".git"))) {
+      const tags = execFileSync("git", ["tag", "--merged", "HEAD", "--sort=-version:refname"], {
+        cwd: ROOT, encoding: "utf8",
+      }).split("\n");
+      const latest = tags.find((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
+      if (!latest) throw new Error("Cannot recommend a Lumo pin without a reachable release tag");
+      pin = latest.slice(1);
+    }
+    console.log('  lumo-ui   MISSING — add "lumo-ui": "github:Telarsa/lumo-ui#v' + pin + '"');
     console.log("            Everything imports from it: lumo-ui/core, /dates, /base-ui-ssr,");
     console.log("            /gate, /theme/*.css, /config/eslint.");
   } else {

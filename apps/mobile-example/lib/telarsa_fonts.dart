@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lumo_ui_mobile/lumo_ui_mobile.dart' as lumo;
 
 /// Inter owns Latin glyphs; IRANSansX supplies Persian without replacing digits when a

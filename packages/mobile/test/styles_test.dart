@@ -23,7 +23,7 @@
 // consumer's now, which is stated in `LumoTouch`'s own docs and is the honest
 // position: Lumo can publish the number and cannot enforce it inside a
 // component it does not write.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumo_ui_mobile/lumo_ui_mobile.dart';
 

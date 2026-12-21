@@ -4,7 +4,7 @@
 // chance of being wrong: `ensureSemantics` is the difference between grading a
 // tree and grading nothing, and a reader who copies a snippet that silently
 // passes learns the wrong lesson twice.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumo_ui_mobile/lumo_ui_mobile.dart';
 import 'package:lumo_ui_mobile/testing.dart';

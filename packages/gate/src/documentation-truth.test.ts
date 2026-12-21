@@ -56,17 +56,16 @@ describe("the CLI a consumer is told to run", () => {
   });
 
   it("names a version that is actually tagged in this repository", () => {
-    // `doctor` tells a consumer to pin `v<version from package.json>`. If no
-    // such tag exists the advice cannot be followed — which was true of every
-    // install instruction in this repo until v0.3.0 was cut.
-    const version = JSON.parse(
-      readFileSync(join(SRC, "..", "..", "..", "package.json"), "utf8"),
-    ).version as string;
-    const tags = execFileSync("git", ["tag", "--list"], {
-      cwd: join(SRC, "..", "..", ".."),
-      encoding: "utf8",
+    const cwd = join(SRC, "..", "..", "..");
+    const advice = execFileSync(process.execPath, ["scripts/lumo-cli.mjs", "doctor", "--to", "packages/core"], {
+      cwd, encoding: "utf8",
+    });
+    const recommended = /github:Telarsa\/lumo-ui#(v\d+\.\d+\.\d+)"/.exec(advice)?.[1];
+    const tags = execFileSync("git", ["tag", "--merged", "HEAD", "--sort=-version:refname"], {
+      cwd, encoding: "utf8",
     }).split("\n");
-    expect(tags, `package.json is ${version} but no v${version} tag exists`).toContain(`v${version}`);
+    expect(recommended).toBeDefined();
+    expect(recommended).toBe(tags.find((tag) => /^v\d+\.\d+\.\d+$/.test(tag)));
   });
 });
 

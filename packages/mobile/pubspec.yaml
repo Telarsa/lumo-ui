@@ -1,15 +1,16 @@
 name: lumo_ui_mobile
 description: Lumo UI Mobile — the mobile UI component library of Lumo UI, in Flutter. The Lumo contract (required announced strings, direction from the locale, formatted digits, one token source) on Material's widget layer, the way the web Lumo sits on Base UI. Decision §30 (17 Aug 2026).
 # Lockstep with the monorepo root — `pnpm run gate:versions` checks it.
-version: 1.0.0
+version: 1.1.0
 publish_to: none
 repository: https://github.com/Telarsa/lumo-ui
 
 environment:
-  sdk: ^3.9.0
-  flutter: ">=3.35.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
+  material_ui: ^1.14.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -24,4 +25,5 @@ dependencies:
     sdk: flutter
 
 dev_dependencies:
+  cupertino_ui: ^1.1.8
   flutter_lints: ^6.0.0

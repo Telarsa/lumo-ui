@@ -4,10 +4,18 @@ Lumo is distributed as a git dependency pinned to a tag, so a consumer reads one
 entry per upgrade. Versions are lockstep: every package in the repository, the
 Flutter package included, carries the version this file leads with.
 
-## Unreleased
+## 1.1.0
 
-On `develop`, in no tag. A consumer pinned to `v1.0.0` gets none of this until
-the owner approves and cuts a release.
+Lumo 1.1 requires Flutter 3.47.0 or later and Dart 3.13 or later. Material
+widgets come from `material_ui`. The example registers Material and Cupertino
+localizations from their standalone packages and keeps the Flutter widgets delegate.
+Consumers on older SDKs can stay on v1.0.0.
+
+
+- Support Base UI 1.10.x alongside 1.7.x. The two ranges exclude unverified
+  intermediate minors. React 19.3.1, Next 16.5.3 and Vitest 5 run the web checks.
+- Use Node 26 and pnpm 12.30.1. TypeScript 7 checks the workspace. The syntax
+  tree reader and ESLint parsers still depend on the TypeScript 6 API.
 
 - **The website is replaced** (9 Oct 2026). `apps/website` is now the site built
   as the standalone `Telarsa/lumo-ui-website` (marketing pages plus the full

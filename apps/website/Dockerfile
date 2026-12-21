@@ -20,13 +20,13 @@
 # Two stages. The first installs the workspace and builds; the second is Caddy
 # plus the exported directory and nothing else — no Node, no dependency tree.
 # ---------------------------------------------------------------------------
-FROM node:24.19.0-bookworm-slim AS build
+FROM node:26.15.1-bookworm-slim AS build
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 ENV CI=true
 # No git hooks in an image: `prepare` runs husky, which has no .git to install into.
 ENV HUSKY=0
-RUN corepack enable
+RUN npm install --global pnpm@12.30.1
 WORKDIR /app
 # The whole workspace, in one layer: this repository is its own dependency, so
 # the manifests alone do not make a resolvable tree. The root `.dockerignore`
@@ -42,7 +42,7 @@ ENV LUMO_REQUIRE_PRIVATE_FONTS=$LUMO_REQUIRE_PRIVATE_FONTS
 # `next build`, then own-static-shells.mjs for the root and error documents.
 RUN pnpm --filter @lumo-ui/website build
 
-FROM caddy:2.10-alpine AS runtime
+FROM caddy:2.11.9-alpine AS runtime
 COPY apps/website/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/apps/website/out /srv
 # Non-root, on an unprivileged port. Caddy keeps its state under /data and

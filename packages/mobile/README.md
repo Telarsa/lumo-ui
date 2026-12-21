@@ -1,5 +1,11 @@
 # lumo_ui_mobile — Lumo UI Mobile
 
+Lumo 1.1 requires Flutter 3.47.0 or later and Dart 3.13 or later. Material
+widgets come from `material_ui`. The example registers Material and Cupertino
+localizations from their standalone packages and keeps the Flutter widgets delegate.
+Consumers on older SDKs can stay on v1.0.0.
+
+
 ## Grade your own screens
 
 `package:lumo_ui_mobile/testing.dart` is the mobile counterpart of `gate:html`.
