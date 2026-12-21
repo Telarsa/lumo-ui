@@ -14,16 +14,9 @@ minimumReleaseAge: 1440
 # `images.unoptimized` because it is a static export. The policy is "we run no
 # install-time native builds", stated per package rather than left implicit.
 #
-# unrs-resolver (9 Oct 2026, arrived with the website's eslint-config-next):
-# DENIED by name. Its postinstall only fetches a platform binding as a fallback;
-# pnpm already installs the matching `@unrs/resolver-binding-*` optional
-# dependency, so lint resolves without running the script. Naming it `false`
-# records the decision; leaving it unnamed fails `pnpm install` on pnpm 11.
-allowBuilds:
-  unrs-resolver: false
+allowBuilds: {}
 
 packages:
-  - scripts/tooling
   - 'packages/*'
   - 'apps/*'
 
@@ -111,9 +104,7 @@ catalog:
   # copies, so shadcn, tailwindcss, @tailwindcss/postcss, lucide-react,
   # class-variance-authority and tw-animate-css left the catalog with the old
   # app. These are the exact versions the standalone site resolved.
-  # eslint-config-next moves with next: it is the same release train.
   next: 16.5.3
-  eslint-config-next: 16.5.3
   # --- interactive tests for @lumo-ui/dates -----------------------------------
   # A jsdom tier, added 31 Aug 2026 because the static export could not show the
   # bug that mattered: the selection HIGHLIGHT not following a click. Same
@@ -133,18 +124,9 @@ catalog:
   '@types/node': 26.6.12
 
   # --- test / types ----------------------------------------------------------
-  # TypeScript 7 checks the workspace. The gate AST reader and lint plugins
-  # use the classic TypeScript 6 API only through scripts/tooling.
   typescript: 7.1.2
   vitest: 5.1.2
   '@vitejs/plugin-react': 6.3.1
 
   # --- lint ------------------------------------------------------------------
-  # ESLint 10 runs the workspace. Next's React and import plugins require
-  # ESLint 9 within apps/website. The shared policy stays plugin-free.
-  eslint: 10.17.0
-  typescript-eslint: 8.76.0
-  # The one real plugin. `rules-of-hooks` is not expressible as a syntax
-  # selector — it needs the plugin's control-flow analysis — and its absence is
-  # exactly what let a conditional `useContext` ship in toggle-group.tsx.
-  eslint-plugin-react-hooks: 7.1.1
+  oxlint: 1.98.0

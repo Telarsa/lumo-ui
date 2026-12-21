@@ -6,9 +6,14 @@ Flutter package included, carries the version this file leads with.
 
 ## Unreleased
 
-All applications and libraries compile with TypeScript 7.1.2. The private
-development workspace keeps TypeScript 6.0.3 for ESLint and the inert property
-grader. The website theme tests now use the TypeScript 7 synchronous API.
+Oxlint 1.98 runs the workspace and website lint checks. The JavaScript plugin
+uses the shared Persian and layout selectors and four React and Next rules.
+ESLint remains a peer of the compatibility plugins. The exported ESLint
+configuration remains available to consumers.
+
+The source grader uses the TypeScript 7.1.2 AST and synchronous checker APIs.
+All packages resolve one compiler. LumoHtml accepts a React 19 ref and still
+derives direction from its language.
 
 ## 1.1.0
 

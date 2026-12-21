@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import type { LumoNode, Locale } from "./types.ts";
 import { direction } from "./types.ts";
 import type { Direction } from "./types.ts";
@@ -17,7 +17,7 @@ export const documentDirection: (lang: string) => Direction = direction;
  * would have dropped smooth scrolling site-wide — which the lint rule that
  * demands `LumoHtml` would never have noticed.
  */
-export interface LumoHtmlProps extends Omit<HTMLAttributes<HTMLHtmlElement>, "dir" | "lang" | "children" | "className"> {
+export interface LumoHtmlProps extends Omit<ComponentProps<"html">, "dir" | "lang" | "children" | "className"> {
   /** The document's language — any BCP-47 tag. Direction is derived from it, never passed. */
   lang: Locale;
   children: LumoNode;
@@ -39,7 +39,7 @@ export interface LumoHtmlProps extends Omit<HTMLAttributes<HTMLHtmlElement>, "di
 export function LumoHtml({ lang, children, className, suppressHydrationWarning, ...rest }: LumoHtmlProps) {
   return (
     // THE one sanctioned `<html>`; exempted here and nowhere else.
-    // eslint-disable-next-line no-restricted-syntax -- this is LumoHtml itself
+    // oxlint-disable-next-line lumo/policy -- this is LumoHtml itself
     <html
       {...rest}
       lang={lang}

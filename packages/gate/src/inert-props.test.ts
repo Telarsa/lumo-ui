@@ -460,7 +460,7 @@ describe("the root contract is actually invoked", () => {
     // root violations and exit 0, which is the exact shape of the three dead
     // rules AUDIT §7 records.
     expect(cli).toMatch(/const total = violations\.length \+ roots_\.length/);
-    expect(cli).toContain("process.exit(total ? 1 : 0)");
+    expect(cli).toContain("process.exitCode = total ? 1 : 0");
   });
 });
 
